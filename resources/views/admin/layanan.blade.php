@@ -8,157 +8,106 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
     <style>
         body { font-family: 'Inter', sans-serif; background: #fff8f7; }
-        .sidebar { position: fixed; left: 0; top: 0; height: 100vh; width: 288px; background: #ffffff; box-shadow: 0 1px 8px rgba(0,0,0,0.04); padding: 24px 16px; }
+        .sidebar { position: fixed; left: 0; top: 0; height: 100vh; width: 288px; background: #fff; box-shadow: 0 1px 8px rgba(0,0,0,.04); padding: 24px 16px; }
         .main-content { margin-left: 288px; padding: 32px; }
-        .nav-link { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 6px; color: #5c3f40; text-decoration: none; margin-bottom: 4px; }
-        .nav-link.active { background: #b80035; color: white; font-weight: bold; }
-        .card { background: white; border-radius: 8px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 24px; }
-        input, textarea { width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 4px; margin-top: 6px; margin-bottom: 16px; }
-        button { padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
-        .btn-primary { background: #b80035; color: white; }
-        .btn-primary:hover { background: #920028; }
-        .btn-danger { background: #ef4444; color: white; padding: 6px 12px; font-size: 14px; }
-        .layanan-item { border-bottom: 1px solid #eee; padding: 16px 0; }
-        .toast { position: fixed; bottom: 24px; right: 24px; background: #006855; color: white; padding: 16px 24px; border-radius: 6px; opacity: 0; transform: translateY(10px); transition: all 0.3s; z-index: 999; }
-        .toast.show { opacity: 1; transform: translateY(0); }
+        .nav-link { display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:6px; color:#5c3f40; text-decoration:none; margin-bottom:4px; }
+        .nav-link.active { background:#b80035; color:#fff; font-weight:bold; }
+        .card { background:#fff; border-radius:8px; padding:24px; box-shadow:0 1px 3px rgba(0,0,0,.05); margin-bottom:24px; }
+        input, textarea { width:100%; padding:10px 12px; border:1px solid #ddd; border-radius:4px; margin-top:6px; margin-bottom:16px; }
+        button { padding:10px 20px; border:0; border-radius:4px; cursor:pointer; font-weight:bold; }
+        .btn-primary { background:#b80035; color:#fff; }
+        .btn-danger { background:#ef4444; color:#fff; padding:6px 12px; font-size:14px; }
+        .layanan-item { border-bottom:1px solid #eee; padding:16px 0; }
+        @media(max-width:768px) { .sidebar { position:relative; width:100%; height:auto; } .main-content { margin-left:0; padding:20px; } }
     </style>
 </head>
 <body>
-    <!-- Sidebar -->
-    <div class="sidebar">
+    <aside class="sidebar">
         <div class="flex items-center gap-3 mb-8">
             <span class="material-symbols-outlined text-3xl text-[#b80035]">build_circle</span>
-            <div>
-                <h2 class="font-bold text-lg">Zaki Jaya Motor</h2>
-                <p class="text-sm text-gray-500">Admin CMS</p>
-            </div>
+            <div><h2 class="font-bold text-lg">Zaki Jaya Motor</h2><p class="text-sm text-gray-500">Admin CMS</p></div>
         </div>
         <nav>
-            <a href="/admin/dashboard" class="nav-link">
-                <span class="material-symbols-outlined">grid_view</span> Dashboard
-            </a>
-            <a href="/admin/profil-bengkel" class="nav-link">
-                <span class="material-symbols-outlined">apartment</span> Profil Bengkel
-            </a>
-            <a href="/admin/layanan" class="nav-link active">
-                <span class="material-symbols-outlined"></span> Kelola Layanan
-            </a>
+            <a href="{{ route('admin.dashboard') }}" class="nav-link"><span class="material-symbols-outlined">grid_view</span>Dashboard</a>
+            <a href="{{ route('admin.profil-bengkel') }}" class="nav-link"><span class="material-symbols-outlined">apartment</span>Profil Bengkel</a>
+            <a href="{{ route('admin.layanan') }}" class="nav-link active"><span class="material-symbols-outlined">build</span>Kelola Layanan</a>
         </nav>
-    </div>
+    </aside>
 
-    <!-- Konten Utama -->
-    <div class="main-content">
+    <main class="main-content">
         <h1 class="text-2xl font-bold mb-6">🛠️ Kelola Paket & Layanan</h1>
 
-        <!-- Form Tambah/Edit -->
-        <div class="card">
-            <h3 class="font-bold text-lg mb-4">Tambah Layanan Baru</h3>
-            <form id="formLayanan">
-                <div>
-                    <label class="font-semibold">Nama Layanan</label>
-                    <input type="text" id="namaLayanan">
-                </div>
-                <div>
-                    <label class="font-semibold">Harga (Rp)</label>
-                    <input type="number" id="hargaLayanan">
-                </div>
-                <div>
-                    <label class="font-semibold">Deskripsi Singkat</label>
-                    <textarea id="deskripsiLayanan" rows="3"></textarea>
-                </div>
-                <button type="submit" class="btn-primary">Simpan Layanan</button>
-            </form>
-        </div>
+        @if(session('success'))
+            <div class="bg-green-100 text-green-800 p-4 rounded mb-5">{{ session('success') }}</div>
+        @endif
 
-        <!-- Daftar Layanan -->
-        <div class="card">
-            <h3 class="font-bold text-lg mb-4">Daftar Layanan Tersedia</h3>
-            <div id="daftarLayanan">
-                <p class="text-gray-500">Belum ada layanan yang ditambahkan.</p>
+        @if($errors->any())
+            <div class="bg-red-100 text-red-700 p-4 rounded mb-5">
+                <strong>Terjadi kesalahan:</strong>
+                <ul class="list-disc ml-5 mt-2">
+                    @foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach
+                </ul>
             </div>
-        </div>
-    </div>
+        @endif
 
-    <!-- Notifikasi -->
-    <div id="toast" class="toast">✅ Layanan berhasil disimpan!</div>
+        <section class="card">
+            <h3 class="font-bold text-lg mb-4">{{ $layananEdit ? 'Edit Layanan' : 'Tambah Layanan Baru' }}</h3>
 
-    <script>
-        let layananList = JSON.parse(localStorage.getItem('layananList')) || [];
-        let editIndex = null;
+            <form action="{{ $layananEdit ? route('admin.layanan.update', $layananEdit->id) : route('admin.layanan.simpan') }}" method="POST">
+                @csrf
+                @if($layananEdit) @method('PUT') @endif
 
-        renderLayanan();
+                <label class="font-semibold">Nama Layanan</label>
+                <input type="text" name="nama_layanan" value="{{ old('nama_layanan', $layananEdit->nama_layanan ?? '') }}">
 
-        // Simpan/Ubah
-        document.getElementById('formLayanan').addEventListener('submit', function(e) {
-            e.preventDefault();
-            
-            const nama = document.getElementById('namaLayanan').value;
-            const harga = document.getElementById('hargaLayanan').value;
-            const deskripsi = document.getElementById('deskripsiLayanan').value;
-
-            if (editIndex !== null) {
-                // Edit yang sudah ada
-                layananList[editIndex] = { nama, harga, deskripsi };
-                editIndex = null;
-                document.querySelector('.btn-primary').textContent = 'Simpan Layanan';
-            } else {
-                // Tambah baru
-                layananList.push({ nama, harga, deskripsi });
-            }
-
-            localStorage.setItem('layananList', JSON.stringify(layananList));
-            renderLayanan();
-            this.reset();
-            showToast('✅ Layanan berhasil disimpan!');
-        });
-
-        function renderLayanan() {
-            const container = document.getElementById('daftarLayanan');
-            if (layananList.length === 0) {
-                container.innerHTML = '<p class="text-gray-500">Belum ada layanan yang ditambahkan.</p>';
-                return;
-            }
-            
-            container.innerHTML = layananList.map((item, index) => `
-                <div class="layanan-item flex justify-between items-start">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <h4 class="font-bold text-lg">${item.nama}</h4>
-                        <p class="text-green-600 font-semibold">Rp ${Number(item.harga).toLocaleString('id-ID')}</p>
-                        <p class="text-gray-600 text-sm mt-1">${item.deskripsi || '-'}</p>
+                        <label class="font-semibold">Harga Minimum (Rp)</label>
+                        <input type="number" name="harga_min" min="0" step="1" value="{{ old('harga_min', $layananEdit->harga_min ?? '') }}">
                     </div>
-                    <div class="flex gap-2">
-                        <button onclick="editLayanan(${index})" class="bg-yellow-500 text-white px-3 py-1 rounded text-sm">Edit</button>
-                        <button onclick="hapusLayanan(${index})" class="btn-danger">Hapus</button>
+                    <div>
+                        <label class="font-semibold">Harga Maksimum (Rp)</label>
+                        <input type="number" name="harga_max" min="0" step="1" value="{{ old('harga_max', $layananEdit->harga_max ?? '') }}">
                     </div>
                 </div>
-            `).join('');
-        }
 
-        window.editLayanan = function(index) {
-            const item = layananList[index];
-            document.getElementById('namaLayanan').value = item.nama;
-            document.getElementById('hargaLayanan').value = item.harga;
-            document.getElementById('deskripsiLayanan').value = item.deskripsi;
-            editIndex = index;
-            document.querySelector('.btn-primary').textContent = 'Perbarui Layanan';
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        };
+                <label class="font-semibold">Deskripsi Singkat</label>
+                <textarea name="deskripsi" rows="3" placeholder="Masukkan deskripsi layanan">{{ old('deskripsi', $layananEdit->deskripsi ?? '') }}</textarea>
 
-        window.hapusLayanan = function(index) {
-            if (confirm('Yakin ingin menghapus layanan ini?')) {
-                layananList.splice(index, 1);
-                localStorage.setItem('layananList', JSON.stringify(layananList));
-                renderLayanan();
-                showToast('🗑️ Layanan berhasil dihapus!');
-            }
-        };
+                <button type="submit" class="btn-primary">{{ $layananEdit ? 'Perbarui Layanan' : 'Simpan Layanan' }}</button>
+                @if($layananEdit)
+                    <a href="{{ route('admin.layanan') }}" class="inline-block ml-2 px-5 py-2 bg-gray-200 rounded text-gray-700">Batal</a>
+                @endif
+            </form>
+        </section>
 
-        function showToast(pesan) {
-            const toast = document.getElementById('toast');
-            toast.textContent = pesan;
-            toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 3000);
-        }
-    </script>
+        <section class="card">
+            <h3 class="font-bold text-lg mb-4">Daftar Layanan Tersedia</h3>
+            @forelse($layanan as $item)
+                <div class="layanan-item flex justify-between items-start gap-4">
+                    <div>
+                        <h4 class="font-bold text-lg">{{ $item->nama_layanan }}</h4>
+                        <p class="text-green-600 font-semibold">
+                            Rp {{ number_format($item->harga_min, 0, ',', '.') }}
+                            @if((int)$item->harga_min !== (int)$item->harga_max)
+                                - Rp {{ number_format($item->harga_max, 0, ',', '.') }}
+                            @endif
+                        </p>
+                        <p class="text-gray-600 text-sm mt-1">{{ $item->deskripsi ?: '-' }}</p>
+                    </div>
+                    <div class="flex gap-2 flex-wrap">
+                        <a href="{{ route('admin.layanan', ['edit' => $item->id]) }}" class="bg-yellow-500 text-white px-3 py-2 rounded text-sm">Edit</a>
+                        <form action="{{ route('admin.layanan.hapus', $item->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus layanan ini?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn-danger">Hapus</button>
+                        </form>
+                    </div>
+                </div>
+            @empty
+                <p class="text-gray-500">Belum ada layanan yang ditambahkan.</p>
+            @endforelse
+        </section>
+    </main>
 </body>
 </html>

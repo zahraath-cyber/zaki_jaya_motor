@@ -109,6 +109,12 @@
             <a class="nav-link" href="/admin/profil-bengkel">
                 <span class="material-symbols-outlined">apartment</span> Profil Bengkel
             </a>
+            <a class="nav-link" href="{{ route('admin.layanan') }}">
+                <span class="material-symbols-outlined">build</span> Kelola Layanan
+            </a>
+            <a class="nav-link" href="{{ route('admin.galeri') }}">
+                <span class="material-symbols-outlined">photo_library</span> Kelola Galeri
+            </a>
         </nav>
     </div>
     <div class="system-status d-flex align-items-center justify-content-between">
@@ -155,10 +161,13 @@
                 </div>
                 <div class="d-flex flex-wrap gap-2">
                     <a class="btn btn-soft rounded-1 px-3 py-3" href="{{ url('/admin/profil-bengkel') }}">
-                        <span class="material-symbols-outlined me-1">edit_note</span>Edit Profil
+                        <span class="material-symbols-outlined me-1">edit_note</span>Edit Profil Bengkel
                     </a>
                     <a class="btn btn-zjm rounded-1 px-3 py-3" href="{{ url('/admin/layanan') }}">
                         <span class="material-symbols-outlined me-1">add_circle</span>Tambah Layanan
+                    </a>
+                    <a class="btn btn-soft rounded-1 px-3 py-3" href="{{ route('admin.galeri') }}">
+                        <span class="material-symbols-outlined me-1">add_a_photo</span>Tambah Foto
                     </a>
                 </div>
             </div>
@@ -171,7 +180,7 @@
                         <span class="eyebrow text-secondary">Katalog Servis</span>
                         <div class="summary-icon"><span class="material-symbols-outlined">two_wheeler</span></div>
                     </div>
-                    <div class="summary-number">4 Paket</div>
+                    <div class="summary-number">{{ $layanan->count() }} Paket</div>
                     <p class="muted mb-3">Layanan siap order</p>
                     <div class="small fw-semibold" style="color:var(--zjm-green)"><span class="material-symbols-outlined me-1" style="font-size:16px">verified</span>Semua aktif di web</div>
                 </div>
@@ -182,9 +191,9 @@
                         <span class="eyebrow text-secondary">Dokumentasi</span>
                         <div class="summary-icon"><span class="material-symbols-outlined">photo_library</span></div>
                     </div>
-                    <div class="summary-number">4 Foto</div>
+                    <div class="summary-number">{{ $galeri->count() }} Foto</div>
                     <p class="muted mb-3">Galeri bengkel &amp; hasil kerja</p>
-                    <div class="small muted"><span class="material-symbols-outlined me-1" style="font-size:16px">update</span>3 foto ditambahkan pekan ini</div>
+                    <a href="{{ route('admin.galeri') }}" class="small fw-semibold text-decoration-none" style="color:var(--zjm-red)">Kelola foto galeri →</a>
                 </div>
             </div>
         </div>
@@ -203,30 +212,31 @@
                         <table class="table table-hover mb-0">
                             <thead><tr><th>Nama Paket</th><th>Estimasi Tarif</th><th>Status</th><th class="text-end">Aksi</th></tr></thead>
                             <tbody>
-                                <tr>
-                                    <td><div class="d-flex align-items-center gap-2"><span class="service-icon"><span class="material-symbols-outlined">oil_barrel</span></span><div><strong>TRANSMISI &amp; OLI</strong><div class="small muted">Perawatan sistem transmisi &amp; pelumasan mesin kendaraan</div></div></div></td>
-                                    <td class="fw-bold text-nowrap" style="color:var(--zjm-red-bright)">Rp 45.000 - Rp 150.000</td>
-                                    <td><span class="badge badge-active rounded-0">AKTIF</span></td>
-                                    <td class="text-end"><a href="{{ url('/admin/layanan') }}" class="text-secondary" aria-label="Edit Transmisi dan Oli"><span class="material-symbols-outlined">edit</span></a></td>
-                                </tr>
-                                <tr>
-                                    <td><div class="d-flex align-items-center gap-2"><span class="service-icon"><span class="material-symbols-outlined">settings</span></span><div><strong>SERVICE &amp; MESIN</strong><div class="small muted">Service ringan (tune up) dan service berat (overhaul)</div></div></div></td>
-                                    <td class="fw-bold text-nowrap" style="color:var(--zjm-red-bright)">Rp 45.000 - Rp 500.000</td>
-                                    <td><span class="badge badge-active rounded-0">AKTIF</span></td>
-                                    <td class="text-end"><a href="{{ url('/admin/layanan') }}" class="text-secondary" aria-label="Edit Service dan Mesin"><span class="material-symbols-outlined">edit</span></a></td>
-                                </tr>
-                                <tr>
-                                    <td><div class="d-flex align-items-center gap-2"><span class="service-icon"><span class="material-symbols-outlined">speed</span></span><div><strong>KELISTRIKAN &amp; LAMPU</strong><div class="small muted">Diagnosis &amp; instalasi kelistrikan menyeluruh</div></div></div></td>
-                                    <td class="fw-bold text-nowrap" style="color:var(--zjm-red-bright)">Rp 20.000 - Rp 300.000</td>
-                                    <td><span class="badge badge-active rounded-0">AKTIF</span></td>
-                                    <td class="text-end"><a href="{{ url('/admin/layanan') }}" class="text-secondary" aria-label="Edit Kelistrikan dan Lampu"><span class="material-symbols-outlined">edit</span></a></td>
-                                </tr>
-                                <tr>
-                                    <td><div class="d-flex align-items-center gap-2"><span class="service-icon"><span class="material-symbols-outlined">engineering</span></span><div><strong>KAKI-KAKI &amp; BODY</strong><div class="small muted">Kenyamanan kemudi &amp; stabilitas suspensi</div></div></div></td>
-                                    <td class="fw-bold text-nowrap" style="color:var(--zjm-red-bright)">Rp 40.000 - Rp 500.000</td>
-                                    <td><span class="badge badge-active rounded-0">AKTIF</span></td>
-                                    <td class="text-end"><a href="{{ url('/admin/layanan') }}" class="text-secondary" aria-label="Edit Kaki-kaki dan Body"><span class="material-symbols-outlined">edit</span></a></td>
-                                </tr>
+                                @forelse($layanan as $item)
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <span class="service-icon"><span class="material-symbols-outlined">build</span></span>
+                                                <div>
+                                                    <strong>{{ $item->nama_layanan }}</strong>
+                                                    <div class="small muted">{{ $item->deskripsi }}</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="fw-bold text-nowrap" style="color:var(--zjm-red-bright)">
+                                            Rp {{ number_format($item->harga_min ?? $item->harga ?? 0, 0, ',', '.') }}
+                                            @if((int) ($item->harga_min ?? $item->harga ?? 0) !== (int) ($item->harga_max ?? $item->harga ?? 0))
+                                                - Rp {{ number_format($item->harga_max, 0, ',', '.') }}
+                                            @endif
+                                        </td>
+                                        <td><span class="badge badge-active rounded-0">AKTIF</span></td>
+                                        <td class="text-end">
+                                            <a href="{{ route('admin.layanan') }}" class="text-secondary"><span class="material-symbols-outlined">edit</span></a>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr><td colspan="4" class="text-center muted py-4">Belum ada layanan. Tambahkan melalui Kelola Layanan.</td></tr>
+                                @endforelse
                             </tbody>
                         </table>
                     </div>
@@ -243,13 +253,13 @@
                     <p class="muted">Data yang dilihat calon konsumen di beranda web utama.</p>
                     <div class="info-box">
                         <div class="info-icon"><span class="material-symbols-outlined">call</span></div>
-                        <div><div class="eyebrow text-secondary">WhatsApp Hotline</div><div class="fw-bold mt-1">+62 812-9096-4000</div></div>
+                        <div><div class="eyebrow text-secondary">WhatsApp Hotline</div><div class="fw-bold mt-1">{{ $profil->whatsapp ?? '-' }}</div></div>
                     </div>
                     <div class="info-box">
                         <div class="info-icon"><span class="material-symbols-outlined">location_on</span></div>
-                        <div><div class="eyebrow text-secondary">Alamat Bengkel</div><div class="mt-1">Ruko grand simpati No.8, Sukatani, Kec. Rajeg, Kabupaten Tangerang, Banten 15560</div></div>
+                        <div><div class="eyebrow text-secondary">Alamat Bengkel</div><div class="mt-1">{{ $profil->alamat ?? '-' }}</div></div>
                     </div>
-                    <a class="btn btn-light w-100 mt-3 fw-semibold" href="{{ url('/admin/profil') }}">Perbarui Jam &amp; Kontak</a>
+                    <a class="btn btn-light w-100 mt-3 fw-semibold" href="{{ route('admin.profil-bengkel') }}">Perbarui Jam &amp; Kontak</a>
                 </section>
             </div>
         </div>
@@ -260,24 +270,28 @@
                 <h2 class="section-title h5 mt-2 mb-0">Galeri Bengkel &amp; Servis</h2>
             </div>
             <div class="row g-3">
-                <div class="col-12 col-sm-6 col-lg-4">
-                    <div class="border rounded-2 overflow-hidden h-100">
-                        <div class="gallery-frame"><img class="gallery-img" alt="Area servis bengkel motor" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCCGPWDcFXOUqG7EG_ONXnyQLpd5VjKWSOO8TYT2wq1cFV3dooe0pesbcn7j3ywhsZQHsjzW2YE5YqGqEGv3jT-4po5YXeXZmMjO6kIu_Zn9m84B0kyq2iRBt78iw6ZfPkR25YpAzJUUcbVlo5VMQO2fcXnlMviwuDPJVZilGqGXWWnE8DodRiYvk4lELfeYiy7UiG2tksJ81_ELcTUnBv-DP1fwqgcYomhbfHNYdloql-wlAGg6MR-9ekVZHbtwrY0rAqcd6KJRwOmVg"></div>
-                        <div class="p-3 d-flex justify-content-between align-items-center"><span class="fw-semibold">Area Servis</span><span class="text-success material-symbols-outlined">check_circle</span></div>
+                @forelse($galeri->take(3) as $foto)
+                    <div class="col-12 col-sm-6 col-lg-4">
+                        <div class="border rounded-2 overflow-hidden h-100">
+                            <div class="gallery-frame">
+                                <img class="gallery-img" alt="{{ $foto->judul }}" src="{{ asset('storage/' . $foto->foto) }}">
+                            </div>
+                            <div class="p-3 d-flex justify-content-between align-items-center">
+                                <span class="fw-semibold">{{ $foto->judul }}</span>
+                                <span class="text-success material-symbols-outlined">check_circle</span>
+                            </div>
+                        </div>
                     </div>
-                </div>
-                <div class="col-12 col-sm-6 col-lg-4">
-                    <div class="border rounded-2 overflow-hidden h-100">
-                        <div class="gallery-frame"><img class="gallery-img" alt="Pemeriksaan komponen CVT motor" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDcN68HT8Q04PkG_DHQxrjovfXuMcE0E1IBVrZ-NmfNgkd0Ahw06PR0SCqj09YfAoL5ALmbnxJ9H-BzxBm9qMn7-K4enCwHv6ZpRmrCPPRWyZhtsORpfHzELM_nGI23aRklmHSernfwkl2OOXBeFZqDL7rFzfB0f-KSYZBgb2jeetZBTNOTYKjg74PHo48DDT6mTbOnFz5zlgBNl4oZ5N_6DcmPiSpIBzMa8E9nbDusq292G5hHZQocRmHW4qelPIVt3MLXXllxLKK-0Q"></div>
-                        <div class="p-3 d-flex justify-content-between align-items-center"><span class="fw-semibold">Pemeriksaan CVT</span><span class="text-success material-symbols-outlined">check_circle</span></div>
+                @empty
+                    <div class="col-12 text-center muted py-4">
+                        Belum ada foto galeri. <a href="{{ route('admin.galeri') }}">Tambah foto sekarang</a>.
                     </div>
-                </div>
-                <div class="col-12 col-sm-6 col-lg-4">
-                    <div class="border rounded-2 overflow-hidden h-100">
-                        <div class="gallery-frame"><img class="gallery-img" alt="Suku cadang bengkel motor" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCgjQZwqXVdYNrzzBmZz9orDHGY0vkLLtHY-f11k1PgvSTRvCA5Mu1SDMK1JfBSN5DjpaWQkTYqaSV4wsvYxnFS43YClwBYwltfmRbjBSCkvWyRHwpaJw6SREElBM8fkZ_FNHS6i0XdWpH0NMwW0M_RlQAwrbgxnPLfOiJcLN2teojkSseZb1qvZ7IAlDWN0ok3nIMljXs_XrEnKhmGW23rIAbsu2bk79D-VAFRASeMp2jPD6li1WcB7Tf9X9O0O18qinfv8FshwaHrciw"></div>
-                        <div class="p-3 d-flex justify-content-between align-items-center"><span class="fw-semibold">Suku Cadang</span><span class="text-success material-symbols-outlined">check_circle</span></div>
-                    </div>
-                </div>
+                @endforelse
+            </div>
+            <div class="text-end mt-3">
+                <a href="{{ route('admin.galeri') }}" class="btn btn-zjm btn-sm">
+                    <span class="material-symbols-outlined me-1">photo_library</span> Kelola Semua Foto
+                </a>
             </div>
         </section>
     </main>
