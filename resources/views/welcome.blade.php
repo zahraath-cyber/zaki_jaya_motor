@@ -489,12 +489,27 @@ Sabtu - Minggu: 08:00 - Selesai
 
 </div>
 
-<div class="ratio ratio-21x9 mt-5 rounded overflow-hidden">
-<iframe
-src="https://maps.google.com/maps?q=Ruko%20Grand%20Simpati%20Sukatani%20Rajeg&t=&z=14&ie=UTF8&iwloc=&output=embed"
-loading="lazy"
-title="Lokasi Bengkel {{ $namaBengkel }}">
-</iframe>
+<div class="mt-5">
+    <div class="ratio ratio-21x9 rounded overflow-hidden shadow-sm">
+        <iframe
+            src="https://www.google.com/maps?q=-6.1410083,106.512897&z=17&output=embed"
+            loading="lazy"
+            allowfullscreen
+            referrerpolicy="no-referrer-when-downgrade"
+            title="Peta Lokasi Bengkel {{ $namaBengkel }}">
+        </iframe>
+    </div>
+
+    <div class="text-center mt-4">
+        <a
+            href="https://www.google.com/maps/dir/?api=1&destination=-6.1410083%2C106.512897"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-red px-4 py-3">
+            <span class="material-symbols-outlined align-middle me-1">directions</span>
+            Petunjuk Arah ke Bengkel
+        </a>
+    </div>
 </div>
 
 </div>
